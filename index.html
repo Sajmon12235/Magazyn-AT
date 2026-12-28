@@ -64,6 +64,9 @@ main{padding-block:22px}
 .qty{text-align:right}.qty .num{font-size:32px;display:block}.is-low .qty .num,.neg{color:var(--redt)}
 .act{display:flex;gap:8px}
 @media(max-width:759px){.row{grid-template-columns:minmax(0,1fr) 64px}.row .loc{grid-area:2/1;align-self:center}.row .qty{grid-area:1/2}.row .act{grid-area:2/1/3/3;justify-self:end}}
+.wd,.hd{display:none}
+@media(min-width:1100px){.w{max-width:1840px}#list .row{grid-template-columns:minmax(0,1fr) 100px minmax(0,.35fr) 120px 120px 90px 190px}#list .wd{display:block}#list .act{justify-content:flex-end}
+#list .hd{display:grid;padding:8px 0;font-size:14px;font-weight:600;color:var(--mut);border-top:0}.pr{text-align:right;font-variant-numeric:tabular-nums}.wd{overflow-wrap:anywhere}}
 .empty{padding:clamp(24px,6vw,64px) 0;max-width:36em}.empty p{margin:10px 0 20px}.empty div{display:flex;gap:10px;flex-wrap:wrap}
 .top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
 </style>
@@ -157,6 +160,8 @@ const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'
 const CATS=['Filtry i miski','Uszczelnienia','Sprzęgła i tarcze','Mechatronika i sterowniki','Elektrozawory','Konwertery','Pompy oleju','Mechaniczne','Elektryka','Oleje ATF','Inne'];
 const BOXES=['ZF 5HP19','ZF 6HP19','ZF 6HP26','ZF 6HP28','ZF 8HP45','ZF 8HP70','ZF 9HP48','DSG DQ200','DSG DQ250','DSG DQ381','DSG DQ500','S tronic DL501','Aisin TF-60SN (09G)','Aisin TF-80SC','Mercedes 722.6','Mercedes 722.9','Jatco JF011E','GM 6T40','Ford 6F35','PowerShift 6DCT450'];
 const num=n=>(+n||0).toLocaleString('pl-PL'),zl=n=>(+n||0).toLocaleString('pl-PL',{maximumFractionDigits:0})+' zł';
+const price=n=>n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł';
+const HD='<div class="row hd"><div>Część</div><div>Miejsce</div><div>Dostawca</div><div class="pr">Zakup netto</div><div class="pr">Sprzedaż netto</div><div class="pr">Stan</div><div></div></div>';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const low=p=>p.min>0&&p.qty<p.min,cmp=(a,b)=>String(a||'').localeCompare(String(b||''),'pl',{numeric:true});
 const last=p=>p.log?.length?p.log[p.log.length-1].t:0;
@@ -225,7 +230,7 @@ const VIEWS=['czesci','regaly','zamow','remanent','historia','dane'];
 const view=()=>VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'czesci';
 function opts(el,first,vals){const v=el.value;el.innerHTML=`<option value="">${first}</option>`+vals.map(x=>`<option>${E(x)}</option>`).join('');if(vals.includes(v))el.value=v}
 const sub=p=>[p.sku,p.oem&&'OEM '+p.oem,p.boxes.join(', '),p.cond&&p.cond!=='Nowa'&&p.cond].filter(Boolean).map(E).join(' · ');
-const rowH=p=>`<div class="row ${low(p)?'is-low':''}"><div><button class="nm" data-edit="${E(p.id)}">${E(p.name)}</button><p class="mut sm">${sub(p)}</p></div><div class="loc">${E(p.loc)||'<span class="mut sm">bez miejsca</span>'}</div><div class="qty"><span class="num">${num(p.qty)}</span><span class="mut sm">${p.min?'min. '+num(p.min):'szt.'}</span></div><div class="act"><button data-out="${E(p.id)}">Wydaj</button><button data-in="${E(p.id)}">Przyjmij</button></div></div>`;
+const rowH=p=>`<div class="row ${low(p)?'is-low':''}"><div><button class="nm" data-edit="${E(p.id)}">${E(p.name)}</button><p class="mut sm">${sub(p)}</p></div><div class="loc">${E(p.loc)||'<span class="mut sm">bez miejsca</span>'}</div><div class="wd">${E(p.sup)||'<span class="mut">–</span>'}</div><div class="wd pr">${p.buy?price(p.buy):'<span class="mut">–</span>'}</div><div class="wd pr">${p.sell?price(p.sell):'<span class="mut">–</span>'}</div><div class="qty"><span class="num">${num(p.qty)}</span><span class="mut sm">${p.min?'min. '+num(p.min):'szt.'}</span></div><div class="act"><button data-out="${E(p.id)}">Wydaj</button><button data-in="${E(p.id)}">Przyjmij</button></div></div>`;
 const emptyH=`<div class="empty"><h2>Magazyn jest pusty</h2><p class="mut">Dodaj pierwszą część albo zaimportuj spis z CSV w zakładce Dane. Możesz też wczytać zmyślone przykłady i usunąć je później jednym przyciskiem.</p><div><button class="pri" data-new>Dodaj część</button><button data-smp>Wczytaj przykłady</button></div></div>`;
 function filtered(){
   const w=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),b=$('f-box').value,c=$('f-cat').value,s=$('f-sort').value;
@@ -244,7 +249,7 @@ function render(){
     opts($('f-box'),'Wszystkie skrzynie',[...new Set(parts.flatMap(p=>p.boxes))].sort(cmp));
     opts($('f-cat'),'Wszystkie kategorie',CATS.filter(c=>parts.some(p=>p.cat===c)));
     const a=filtered();
-    $('list').innerHTML=!parts.length?emptyH:a.length?a.slice(0,shown).map(rowH).join('')+(a.length>shown?`<button data-more>Pokaż więcej (${num(a.length-shown)})</button>`:''):'<div class="empty"><h2>Nic nie pasuje</h2><p class="mut">Zmień szukane słowo albo filtry.</p><div><button data-clear>Wyczyść filtry</button></div></div>';
+    $('list').innerHTML=!parts.length?emptyH:a.length?HD+a.slice(0,shown).map(rowH).join('')+(a.length>shown?`<button data-more>Pokaż więcej (${num(a.length-shown)})</button>`:''):'<div class="empty"><h2>Nic nie pasuje</h2><p class="mut">Zmień szukane słowo albo filtry.</p><div><button data-clear>Wyczyść filtry</button></div></div>';
   }
   if(v==='regaly'){
     const r={};for(const p of parts){const[a,b='–']=(p.loc||'').toUpperCase().split('-');((r[a||'']??={})[a?b:'–']??=[]).push(p)}
