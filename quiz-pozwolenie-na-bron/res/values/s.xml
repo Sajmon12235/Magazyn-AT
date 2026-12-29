@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Quiz Pozwolenie na broń</string>
+  <color name="bg">#ecd9ad</color>
+  <color name="paper">#fffaf0</color>
+  <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/bg</item><item name="android:colorBackground">@color/bg</item>
+    <item name="android:statusBarColor">@color/bg</item><item name="android:windowLightStatusBar">true</item>
+    <item name="android:navigationBarColor">#16130d</item>
+  </style>
+</resources>

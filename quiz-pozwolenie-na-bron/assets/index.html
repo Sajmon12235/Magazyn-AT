@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Quiz Pozwolenie na broń</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Barlow";font-weight:500;src:url(barlow-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB}
+@font-face{font-family:"Barlow";font-weight:500;src:url(barlow-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:"Barlow";font-weight:600;src:url(barlow-latin-ext-600-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB}
+@font-face{font-family:"Barlow";font-weight:600;src:url(barlow-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+:root{color-scheme:light;--bg:#ecd9ad;--ink:#16130d;--sheet:#fffaf0;--line:#b89f69;--mut:#5c4f33;--red:#b3201a;--ok:#1d6335;--okb:#dcefdc;--redb:#fbdfd8;--btn:#16130d;--btnt:#fffaf0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#17140e;--ink:#f3e8cf;--sheet:#242017;--line:#5b5039;--mut:#c3b48f;--red:#ff8a7a;--ok:#83d49b;--okb:#1c3524;--redb:#43201b;--btn:#f3e8cf;--btnt:#17140e}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:24px 16px 56px}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,9vw,52px)}p{margin:0 0 12px}
+button{font:600 18px/1.2 Barlow,system-ui,sans-serif;min-height:50px;padding:12px 22px;border-radius:6px;border:2px solid var(--btn);background:var(--btn);color:var(--btnt);cursor:pointer}
+button.alt{background:none;color:var(--ink)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+#start svg,#end svg{display:block;width:min(100%,330px);margin:18px auto}
+.rules{list-style:none;padding:0;margin:0 0 20px;border-top:2px solid var(--ink)}
+.rules li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rules .num{font-size:44px}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;margin-bottom:16px;cursor:pointer}.check input{width:24px;height:24px;accent-color:var(--red);flex:none}
+#start button{width:100%}.small{font-size:15px;color:var(--mut);margin-top:16px}
+</style>
+<section id="start">
+<h1>Quiz Pozwolenie na broń</h1>
+<div id="t0"></div>
+<ul class="rules">
+<li><span class="num">4</span><span><b>pytania krytyczne</b> z zasad bezpieczeństwa. Każda odpowiedź musi być dobra.</span></li>
+<li><span class="num">6</span><span><b>pozostałych pytań</b> z ustawy i przepisów. Dopuszczalny jest jeden błąd.</span></li>
+</ul>
+<label class="check" for="fb"><input type="checkbox" id="fb" checked><span>Pokazuj wyjaśnienie po każdej odpowiedzi</span></label>
+<button id="go" disabled>Wczytuję pytania…</button>
+<p class="small" id="hist"></p>
+<p class="small">Każdy test losuje pytania od nowa z zestawu 200 pytań Policji Mazowieckiej (11.01.2023). To nauka, nie oficjalny egzamin. Policja nie podaje klucza, więc odpowiedzi ustalono na podstawie przepisów. Znak ⚠ w wyjaśnieniu oznacza odpowiedź do potwierdzenia w WPA.</p>
+</section>
+<style>
+#bar{display:grid;grid-template-columns:repeat(4,1fr) 8px repeat(6,1fr);gap:4px;margin-bottom:18px}
+#bar i{height:12px;border:2px solid var(--ink);border-radius:3px}#bar i.k{border-color:var(--red)}#bar i.a{background:var(--ink)}#bar i.g{background:var(--ok);border-color:var(--ok)}#bar i.b{background:var(--red);border-color:var(--red)}#bar i.n{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.top .num{font-size:30px}.tag{font-weight:600;color:var(--mut)}.tag.k{color:var(--red)}
+#qt{font:600 21px/1.35 Barlow,system-ui,sans-serif;margin:12px 0 4px;outline:none}.base{font-size:15px;color:var(--mut);margin-bottom:14px}
+#opts button{display:grid;grid-template-columns:28px 1fr;width:100%;text-align:left;font-weight:500;line-height:1.4;background:var(--sheet);color:var(--ink);border:2px solid var(--line);margin-bottom:10px;padding:14px;opacity:1}
+#opts button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+#opts button.g{background:var(--okb);border-color:var(--ok);box-shadow:none}#opts button.b{background:var(--redb);border-color:var(--red);box-shadow:none}
+.mark{display:block;font-weight:600;font-size:15px}.g .mark{color:var(--ok)}.b .mark{color:var(--red)}
+.exp{background:var(--sheet);border-radius:6px;padding:14px;margin:4px 0 16px}
+.nav{display:flex;gap:10px;margin-top:8px}.nav #next{flex:1}#quit{display:block;margin:18px auto 0;border:0;font-size:16px;text-decoration:underline}
+</style>
+<section id="quiz" hidden>
+<div id="bar" aria-hidden="true"></div>
+<div class="top"><span class="num" id="no"></span><span id="tag" class="tag"></span></div>
+<h2 id="qt" tabindex="-1"></h2><div class="base" id="base"></div>
+<div id="opts"></div><div class="exp" id="exp" aria-live="polite" hidden></div>
+<div class="nav"><button class="alt" id="prev">Wstecz</button><button id="next">Dalej</button></div>
+<button class="alt" id="quit">Przerwij test</button>
+</section>
+<style>
+#verdict{outline:none}#verdict.g{color:var(--ok)}#verdict.b{color:var(--red)}
+.score{display:grid;grid-template-columns:1fr 1fr;border-block:2px solid var(--ink);margin:0 0 20px}.score div{padding:12px 0}.score div+div{border-left:1px solid var(--line);padding-left:16px}.score .num{font-size:48px;display:block}.score .b{color:var(--red)}
+#end h2{font-size:28px;margin:28px 0 8px}#end>button{width:100%;margin-bottom:10px}
+#rev details{border-top:1px solid var(--line)}#rev summary{padding:14px 0;cursor:pointer;font-weight:600}#rev summary b{margin-right:4px}#rev .g{color:var(--ok)}#rev .b{color:var(--red)}
+#rev details div{padding-bottom:14px}
+</style>
+<section id="end" hidden>
+<h1 id="verdict" tabindex="-1"></h1><p id="why" style="margin-top:8px"></p>
+<div id="t1"></div>
+<div class="score" id="score"></div>
+<button id="again">Losuj nowy test</button><button class="alt" id="home">Ekran startowy</button>
+<h2>Twoje odpowiedzi</h2><div id="rev"></div>
+</section>
+</main>
+<script src="pytania.js"></script>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// pytania krytyczne: przechowywanie i noszenie, przewóz, strzelnica
+const SAFE=n=>n>=145&&n<=153||n>=157&&n<=163||n>=170&&n<=184;
+let Q=[],s={v:'start',ids:[],ans:[],i:0,fb:true};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let hist=get('bron-hist',{n:0,ok:0});
+const draw=(a,n)=>{a=[...a];for(let i=0;i<n;i++){const j=i+Math.floor(Math.random()*(a.length-i));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+const q=k=>Q[s.ids[k]-1],good=k=>s.ans[k]===q(k).k;
+function target(hits){
+ const rings=[150,128,106].map(r=>`<circle cx="160" cy="160" r="${r}" fill="none" stroke="#16130d" stroke-width="1.5"/>`).join('')+'<circle cx="160" cy="160" r="84" fill="#16130d"/>'+[62,40,18].map(r=>`<circle cx="160" cy="160" r="${r}" fill="none" stroke="#fffaf0" stroke-width="1.5"/>`).join('');
+ const nums=[[139,6],[117,7],[95,8],[73,9]].map(([r,t])=>`<text x="${160+r}" y="165" text-anchor="middle" font-size="14" font-weight="600" fill="${r<84?'#fffaf0':'#16130d'}">${t}</text>`).join('');
+ const h=hits.map((g,i)=>{const a=i*2.4+.5,r=g?14+i*5.5:100+i*4,x=160+r*Math.cos(a),y=160+r*Math.sin(a);return `<circle cx="${x}" cy="${y}" r="8" fill="${g?'#fffaf0':'#b3201a'}" stroke="#7a6a45" stroke-width="2"/>`}).join('');
+ return `<svg viewBox="0 0 320 320" role="img" aria-label="Tarcza strzelecka${hits.length?`: ${hits.filter(Boolean).length} z 10 trafień`:''}"><rect x="6" y="8" width="314" height="312" fill="#00000033"/><rect width="314" height="314" fill="#fffaf0"/>${rings}${nums}${h}</svg>`}
+function show(v,f){s.v=v;for(const x of['start','quiz','end'])$(x).hidden=x!==v;scrollTo(0,0);f&&$(f).focus({preventScroll:true});snap()}
+const snap=()=>put('bron-stan',s);
+function home(){$('hist').textContent=hist.n?`Twoje testy na tym urządzeniu: ${hist.n}, zaliczone: ${hist.ok}.`:'';show('start')}
+function begin(){const all=Q.map((_,i)=>i+1);s={v:'quiz',ids:[...draw(all.filter(SAFE),4),...draw(all.filter(n=>!SAFE(n)),6)],ans:Array(10).fill(null),i:0,fb:$('fb').checked};put('bron-fb',s.fb);render();show('quiz','qt')}
+function render(){
+ const i=s.i,x=q(i),a=s.ans[i],open=s.fb&&a!==null,crit=i<4;
+ $('bar').innerHTML=s.ids.map((_,k)=>(k===4?'<span></span>':'')+`<i class="${k<4?'k ':''}${s.ans[k]===null?'':s.fb?(good(k)?'g':'b'):'a'}${k===i?' n':''}"></i>`).join('');
+ $('no').textContent=`Pytanie ${i+1} z 10`;$('tag').textContent=crit?'Krytyczne: bez błędu':'Pozostałe: jeden błąd dozwolony';$('tag').className='tag'+(crit?' k':'');
+ $('qt').textContent=x.q;$('base').textContent=`(${x.b})`;
+ $('opts').innerHTML=x.o.map((o,k)=>{const c=open&&k===x.k?'g':open&&k===a?'b':'';return `<button id="o${k}" class="${c}" aria-pressed="${k===a}" ${open?'disabled':''}><b>${'abc'[k]}.</b><span>${esc(o)}${c?`<span class="mark">${c==='g'?'Prawidłowa odpowiedź':'Twoja odpowiedź: błąd'}</span>`:''}</span></button>`}).join('');
+ x.o.forEach((_,k)=>$('o'+k).onclick=()=>{s.ans[i]=k;render();snap();(s.fb?$('next'):$('o'+k)).focus({preventScroll:true})});
+ $('exp').hidden=!open;$('exp').innerHTML=open?`<b>${a===x.k?'Dobrze.':crit?'Błąd krytyczny: testu nie da się już zaliczyć, ale możesz go dokończyć.':'Źle.'}</b> ${esc(x.e)}`:'';
+ $('prev').disabled=i===0;$('next').disabled=a===null;$('next').textContent=i<9?'Dalej':'Zakończ i sprawdź wynik'}
+function finish(count){
+ const g=s.ids.map((_,k)=>good(k)),c=g.slice(0,4).filter(Boolean).length,r=g.slice(4).filter(Boolean).length,ok=c===4&&r>=5;
+ if(count){hist.n++;if(ok)hist.ok++;put('bron-hist',hist)}
+ $('verdict').textContent=ok?'Test zaliczony':'Test niezaliczony';$('verdict').className=ok?'g':'b';
+ const w=[];if(c<4)w.push(`Błędy w pytaniach krytycznych: ${4-c}. Tu nie wolno pomylić się ani razu.`);if(r<5)w.push(`Błędy w pozostałych pytaniach: ${6-r}. Dozwolony jest jeden.`);
+ $('why').textContent=ok?(r===6?'Wszystkie odpowiedzi są prawidłowe.':'Jeden błąd w pozostałych pytaniach mieści się w limicie.'):w.join(' ');
+ $('t1').innerHTML=target(g);
+ $('score').innerHTML=`<div><span class="num ${c<4?'b':''}">${c} / 4</span>krytyczne</div><div><span class="num ${r<5?'b':''}">${r} / 6</span>pozostałe</div>`;
+ $('rev').innerHTML=s.ids.map((n,k)=>{const x=q(k);return `<details ${g[k]?'':'open'}><summary><b class="${g[k]?'g':'b'}">${g[k]?'Dobrze':'Błąd'}${k<4?' (krytyczne)':''}:</b> ${esc(x.q)}</summary><div>${g[k]?'':`<p>Twoja odpowiedź: ${'abc'[s.ans[k]]}. ${esc(x.o[s.ans[k]])}</p>`}<p><b>Prawidłowa: ${'abc'[x.k]}. ${esc(x.o[x.k])}</b></p>${esc(x.e)}<br><span class="base">Pytanie ${n} w zestawie, ${esc(x.b)}</span></div></details>`}).join('');
+ show('end','verdict')}
+$('go').onclick=$('again').onclick=begin;$('home').onclick=$('quit').onclick=home;
+$('prev').onclick=()=>{s.i--;render();show('quiz','qt')};
+$('next').onclick=()=>{if(s.i<9){s.i++;render();show('quiz','qt')}else finish(true)};
+$('fb').checked=get('bron-fb',true);$('t0').innerHTML=target([]);
+Q=window.PYTANIA;$('go').disabled=false;$('go').textContent='Rozpocznij test';
+// przycisk Wstecz w Androidzie: true = obsłużone na stronie
+window.goBack=()=>{if(s.v==='start')return false;if(s.v==='quiz'&&s.i>0)$('prev').onclick();else home();return true};
+const d=get('bron-stan',null);
+if(d&&d.v==='quiz'&&d.ids.length===10){s=d;render();show('quiz')}else home();
+</script></body></html>
